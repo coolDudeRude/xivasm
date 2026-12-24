@@ -1,19 +1,29 @@
-# StackVM Xonotic Assembler
+# xivasm
 
-An assembler for [stackvm-xonotic](https://github.com/coolDudeRude/stackvm-xonotic).
+An assembler for [stackvm-xonotic](https://github.com/coolDudeRude/stackvm-xonotic),
+a virtual machine written entirely in Quake/DarkPlaces console commands and run
+inside Xonotic. `xivasm` turns assembly source into a `.cfg` script for the VM.
 
 ## Features
 
-The assembler is quite primitive, but here are some important features:
+- GNU m4 preprocessor with include guards and `FOR`, `IF` and `CHECK_PROP` macros
+- Labels, namespaces and `.using`
+- Expressions in brackets, such as `[a + 1]`
+- `asis` to emit a console command unchanged (see [sprintf.s](/examples/svm/sprintf.s))
+- Symbol comments in the output with `-g`
 
-- Preprocessor (using GNU m4)
-- Global & Local Labels (local labels start with a period `"."`)
-- File-scoped Labels (Global labels are automatically prefixed with source filename aka primitive namespaces)
-- `asis` command to put string as instruction. (see [sprintf.s](/examples/sprintf.s))
+## How it works
+
+1. GNU m4 expands macros and includes.
+2. A [Lark](https://github.com/lark-parser/lark) LALR parser reads the result.
+3. Labels are resolved to instruction addresses.
+4. Each instruction becomes a console alias, `vm.rom.N`.
 
 ## Installation
 
-```
+Requires Python 3.11 or newer, GNU m4 and a Unix-like system.
+
+```bash
 git clone https://github.com/coolDudeRude/xivasm
 cd xivasm
 python -m venv .venv
@@ -21,38 +31,38 @@ source .venv/bin/activate
 pip install .
 ```
 
-## Hacking
+For development, use `pip install --editable .` instead.
 
-For modifying source code and testing changes, install `xivasm` using:
+## Quick start
 
-```
-pip install --editable .
-```
+[hello.s](/examples/svm/hello.s):
 
-## Issues
+```text
+include(init.s)
 
-### Parser
-
-The parser is slow & difficult to debug. It's written using parsy. Might move to Lark.
-
-### Object Files
-
-The Assembler doesn't emit object files, so can't link separate source files with the linker. Will have to
-assemble all the files at once. Like:
-
-```
-xivasm init.s main.s math.s ... -o prog.cfg
+_main:
+  push "Hello, world!"
+  dot
+  ret [0]
 ```
 
-### Xonotic Script Buffer Limitation
+Assemble it:
 
-Loading scripts exceeding `655,360` bytes will truncate the script. (TODO) Will have to split the script into chunks,
-along with creating a main loader script that loads all the chunks.
-Something like this:
+```bash
+xivasm -I examples/svm/include examples/svm/hello.s -o hello.cfg
+```
 
-```
-prog.cfg
-├── chunk.0.cfg
-├── ...
-└── chunk.n.cfg
-```
+Copy `hello.cfg` into your Xonotic data directory, `exec` it from the console and
+start it as described by stackvm-xonotic.
+
+## Limitations
+
+- Xonotic truncates scripts larger than 655,360 bytes. Splitting the output into
+  chunks with a loader script is planned.
+- There are no object files or linker. Each run takes one source file, so pull in
+  others with `include()`.
+- String literals cannot contain `;` or `\`.
+
+## License
+
+MIT

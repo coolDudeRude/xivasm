@@ -1,3 +1,5 @@
+// Grammar file for svm
+
 start: statement*
 
 ?statement: label

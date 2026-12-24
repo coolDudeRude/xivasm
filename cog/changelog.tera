@@ -1,0 +1,51 @@
+{#- Cocogitto changelog template, rendered once per release.
+
+    One template serves CHANGELOG.md (which the docs include) and the GitHub
+    release notes. Group labels are bold text rather than headings on purpose:
+    the docs page then has one entry per release in its "On this page" list,
+    instead of Features / Bug fixes repeated under every version.
+
+    Tera macros cannot see outer variables, so the repository URL is passed in.
+    Keep it in sync with the [changelog] table in cog.toml. -#}
+{%- macro title(kind) -%}
+{%- if kind == "feat" -%}Features
+{%- elif kind == "fix" -%}Bug fixes
+{%- elif kind == "perf" -%}Performance
+{%- elif kind == "refactor" -%}Refactoring
+{%- elif kind == "docs" -%}Documentation
+{%- elif kind == "revert" -%}Reverts
+{%- else -%}{{ kind | upper_first }}
+{%- endif -%}
+{%- endmacro title -%}
+
+{%- macro entry(commit, repo) -%}
+- {% if commit.scope %}**{{ commit.scope }}:** {% endif -%}
+{{ commit.summary }} ([`{{ commit.id | truncate(length=7, end="") }}`]({{ repo }}/commit/{{ commit.id }}))
+{%- if commit.author and commit.author != "coolDudeRude" %} by [@{{ commit.author }}](https://github.com/{{ commit.author }}){% endif -%}
+{%- endmacro entry -%}
+
+{%- set repo = "https://github.com/coolDudeRude/xivasm" -%}
+{%- if version.tag -%}
+## {{ version.tag }}
+
+*Released {{ date | date(format="%Y-%m-%d") }}*
+{%- if from.tag %} · [Compare changes]({{ repo }}/compare/{{ from.tag }}...{{ version.tag }})
+{%- else %} · [All commits]({{ repo }}/commits/{{ version.tag }}){% endif %}
+{% else -%}
+## Unreleased
+{% endif %}
+{%- set breaking = commits | filter(attribute="breaking_change", value=true) -%}
+{% if breaking %}
+**Breaking changes**
+
+{% for commit in breaking -%}
+{{ self::entry(commit=commit, repo=repo) }}
+{% endfor -%}
+{% endif -%}
+{% for group in commits | group_by_type %}
+**{{ self::title(kind=group.0) }}**
+
+{% for commit in group.1 -%}
+{{ self::entry(commit=commit, repo=repo) }}
+{% endfor -%}
+{% endfor -%}
