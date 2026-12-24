@@ -1,0 +1,155 @@
+start: statement*
+
+?statement: label
+          | instruction
+          | section_block
+          | namespace_block
+          | using_directive
+          | syncline_marker
+
+!instruction: state_op
+            | stack_op
+            | math_op
+            | boolean_op
+            | cmp_op
+            | branch_op
+            | io_op
+            | func_op
+            | builtin_op
+
+!state_op: "hlt"i
+        | "sleep"i NUMBER
+
+!stack_op: "push"i push_list
+        | "pop"i
+        | "dup"i
+        | "dot"i
+//      | "exch"i
+
+!math_op: ("add"i | "sub"i | "mul"i | "div"i | "pow"i | "min"i | "max"i | "mod"i) SIGNED_NUMBER?
+
+!boolean_op: ("and"i | "or"i) SIGNED_NUMBER? | "not"i
+
+!cmp_op: ("eq"i | "ne"i | "lt"i | "le"i | "gt"i | "ge"i) SIGNED_NUMBER?
+
+!branch_op: ("jmp"i | "jif"i) (IDENTIFIER | NAMESPACED_LABEL) | "jmps"i | "jifs"i
+
+io_op: "store"i var "," expr                      -> store_expr
+     | "store"i var_list                          -> store_stack
+     | "load"i var_list                           -> load_stack
+     | "rload"i expr                              -> rom_load
+     | "sprintf"i var "," value "," value         -> sprintf_op
+     | "mread"i expr                              -> memory_read
+     | "mwrite"i expr "," expr                    -> memory_write
+
+?value: STRING | expr
+
+!func_op: "call"i (IDENTIFIER | NAMESPACED_LABEL)
+       | "ret"i expr?
+       | "scall"i
+
+!builtin_op: "asis"i STRING
+           | "eval"i expr
+
+push_list: push_item ("," push_item)*
+
+?push_item: STRING
+          | expr
+
+expr: "[" expression "]"
+
+?expression: logic_or
+
+?logic_or: logic_or OP_LOG_OR logic_xor     -> bin_op
+         | logic_xor
+
+?logic_xor: logic_xor OP_LOG_XOR logic_and  -> bin_op
+          | logic_and
+
+?logic_and: logic_and OP_LOG_AND bit_or     -> bin_op
+          | bit_or
+
+?bit_or: bit_or OP_BIT_OR bit_xor           -> bin_op
+       | bit_xor
+
+?bit_xor: bit_xor OP_BIT_XOR bit_and        -> bin_op
+        | bit_and
+
+?bit_and: bit_and OP_BIT_AND comp           -> bin_op
+        | comp
+
+?comp: add OP_CMP add                       -> bin_op
+     | add
+
+?add: add OP_ADD mul                        -> bin_op
+    | mul
+
+?mul: mul OP_MUL pow                        -> bin_op
+    | pow
+
+?pow: unary OP_POW pow                      -> bin_op
+    | unary
+
+
+?unary: "++" unary                -> pre_inc
+      | "--" unary                -> pre_dec
+      | "*" unary                 -> deref
+      | "-" unary                 -> neg
+      | "~" unary                 -> bit_not
+      | "!" unary                 -> log_not
+      | postfix
+
+?postfix: postfix "++"            -> post_inc
+        | postfix "--"            -> post_dec
+        | atom
+
+?atom: NUMBER                                 -> num
+     | HEX                                    -> hexadecimal
+     | "@" (NAMESPACED_LABEL | IDENTIFIER)    -> label_addr
+     | "{" expression "}"                     -> mem_deref
+     | var                                    -> read_var
+     | "(" expression ")"
+
+?var: "$" IDENTIFIER  -> global_var
+    | "%" IDENTIFIER  -> console_var
+    | IDENTIFIER      -> local_var
+    | REG_SP          -> reg_sp
+
+var_list: var("," var)*
+
+label: IDENTIFIER ":"
+section_block: ".section" IDENTIFIER statement* ".endsection"
+namespace_block: ".namespace" IDENTIFIER statement* ".endnamespace"
+using_directive: ".using" (IDENTIFIER | NAMESPACED_LABEL)
+
+syncline_marker: "#line" NUMBER STRING?
+
+
+%import common.SIGNED_NUMBER
+%import common.NUMBER
+%import common.ESCAPED_STRING -> STRING
+%import common.WS_INLINE
+%import common.NEWLINE
+%import common.WS
+
+OP_LOG_OR: "||"
+OP_LOG_XOR: "^^"
+OP_LOG_AND: "&&"
+OP_BIT_OR: "|"
+OP_BIT_XOR: "^"
+OP_BIT_AND: "&"
+OP_CMP: "==" | "!=" | "<=" | ">=" | "<" | ">"
+OP_ADD: "+" | "-"
+OP_MUL: "*" | "/" | "%"
+OP_POW: "**"
+
+REG_SP: "sp"
+NAMESPACED_LABEL: IDENTIFIER ("::" IDENTIFIER)+
+IDENTIFIER: /[_a-zA-Z][_a-zA-Z0-9]*/
+COMMENT: /([;]|(\/\/)).*/
+HEX: /0x[0-9a-fA-F]+/
+
+%ignore WS_INLINE
+%ignore WS
+%ignore NEWLINE
+%ignore COMMENT

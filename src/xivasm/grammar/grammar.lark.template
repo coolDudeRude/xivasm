@@ -1,0 +1,28 @@
+// Lark Grammar Template to Write Grammar for xiv-toolchain
+// Always use "start" as the entry point
+start: "hello"
+
+// Necessary since we are using GNU m4 as preprocessor frontend
+// This is used by the transformer to generate accurate error
+// reports.
+syncline_marker: "#line" NUMBER STRING?
+
+// Common definitions, might what to change COMMENT terminal
+// based on the language specs.
+IDENTIFIER: /[_a-zA-Z][_a-zA-Z0-9]*/
+COMMENT: /([;]|(\/\/)).*/
+
+// Common imports
+%import common.SIGNED_NUMBER -> NUMBER
+%import common.ESCAPED_STRING -> STRING
+%import common.WS_INLINE
+%import common.NEWLINE
+%import common.WS
+
+// Ignore these, change them according to need.
+%ignore WS_INLINE
+%ignore WS
+%ignore NEWLINE
+%ignore COMMENT
+
+// vim: ft=lark
