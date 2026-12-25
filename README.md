@@ -55,6 +55,38 @@ xivasm -I examples/svm/include examples/svm/hello.s -o hello.cfg
 Copy `hello.cfg` into your Xonotic data directory, `exec` it from the console and
 start it as described by stackvm-xonotic.
 
+## Standard library
+
+[libxiv](https://github.com/coolDudeRude/libxiv) is a reusable library for
+xivasm programs, similar in role to libc. It is in early development.
+
+| Module   | Provides                                    |
+| -------- | ------------------------------------------- |
+| `crt0.s` | Program entry, VM setup and exit codes      |
+| `io.s`   | Printing and string formatting              |
+| `log.s`  | Log messages                                |
+| `sys.s`  | `exit`, `abort`, `panic` and `assert`       |
+| `math.s` | Rounding, integer division, `gcd`, `sqrt`   |
+
+Clone it, and pass its `include/svm` directory with `-I`:
+
+```bash
+git clone https://github.com/coolDudeRude/libxiv
+xivasm -I libxiv/include/svm main.s -o main.cfg
+```
+
+Include `crt0.s` first, then the modules you need:
+
+```svm
+include(crt0.s)
+include(io.s)
+
+_main:
+  push "Hello, world!"
+  call io::print
+  ret [EXIT_SUCCESS]
+```
+
 ## Limitations
 
 - Xonotic truncates scripts larger than 655,360 bytes. Splitting the output into
