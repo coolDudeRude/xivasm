@@ -79,6 +79,11 @@ destroy:
   call _free
   ret
 
+; Print the Integer object to console
+print:
+  store _self
+  sprintf %_out, "Integer(%s)", [{_self}]
+  ret
 .endnamespace
 
 
@@ -87,22 +92,15 @@ _main:
   call Integer::new      ; Create a new integer
   store n                ; Store the reference to local variable
 
-  push [n]               ; Push the reference
-  call Integer::get      ; get the value
-
-  ; Format and print the returned value
-  sprintf %_out, "Integer(%s)", [*(--sp)]
-  asis "echo ${_out !}"
+  push [n]
+  call Integer::print
 
   ; Store new value and update it
   push [n], [200]
   call Integer::set
 
-  ; Get the new value and print it
   push [n]
-  call Integer::get
-  sprintf %_out, "Integer(%s)", [*(--sp)]
-  asis "echo ${_out !}"
+  call Integer::print
 
   ; Destroy the integer object
   push [n]
