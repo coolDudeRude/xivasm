@@ -1,3 +1,11 @@
+; StackVM Memory Allocator, a primitive implementation
+
+;# NOTE: include `init.s` this library depends on it.
+;#       The user of this library might already had
+;#       included `init.s`, there are include guards
+;#       in place so this is fine to include again.
+include(init.s)
+
 define(NULL, -1)      ;# Since memory can't start from negative integers.
                       ;# FIXME: Find a better value for NULL
 define(HEADER_SIZE, 3)
@@ -14,7 +22,7 @@ _malloc:
   call _get_free_block            ; size. If found then return the pointer
   store block_ptr                 ; to that block. Otherwise if no free block
   eval [block_ptr != NULL]        ; of the requested size exists, we proceed
-  jif _malloc_success             ; forward and create a new block of the 
+  jif _malloc_success             ; forward and create a new block of the
                                   ; requested size.
 
   push [size]                     ; Allocate a new block
@@ -67,7 +75,7 @@ _create_new_block:
   mwrite [block_start + 1], [size]      ; Header[1] Stores the size of the block.
   mwrite [block_start + 2], [$mp]       ; Header[2] Stores the start of the next block.
   ret [block_start]                     ; Return the pointer to the block start.
-  
+
 ; ---------------------
 ;       Free
 ; ---------------------
