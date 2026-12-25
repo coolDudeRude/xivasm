@@ -2,6 +2,20 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## v3.1.0
+
+*Released 2026-12-25* · [All commits](https://github.com/coolDudeRude/xivasm/commits/v3.1.0)
+
+**Features**
+
+- **examples/svm:** add namespace-based OOP example ([`0e47730`](https://github.com/coolDudeRude/xivasm/commit/0e47730ebe17bbe348372bdca2facf94708514a7))
+
+**Documentation**
+
+- default to dark theme and fix duplicate heading ([`43e1dd1`](https://github.com/coolDudeRude/xivasm/commit/43e1dd10a9a69567cd4570d1e6980502d1e6e423))
+
+- - -
+
 ## v3.0.0
 
 *Released 2026-12-24* · [All commits](https://github.com/coolDudeRude/xivasm/commits/v3.0.0)
