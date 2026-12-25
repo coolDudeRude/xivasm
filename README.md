@@ -37,7 +37,7 @@ For development, use `pip install --editable .` instead.
 
 [hello.s](/examples/svm/hello.s):
 
-```text
+```svm
 include(init.s)
 
 _main:
