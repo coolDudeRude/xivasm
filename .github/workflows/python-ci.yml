@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Restore cached virtualenv
         id: restore-cache
         uses: actions/cache/restore@v6
@@ -32,7 +32,7 @@ jobs:
     needs: build-venv
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Restore cached virtualenv
         uses: actions/cache/restore@v6
         with:
